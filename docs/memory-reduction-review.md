@@ -33,3 +33,27 @@ The WPF test loads the actual compiled `TaskRow` template on an STA thread, warm
 The final reduction is approximately 16.7 MB (61%). These are synthetic row measurements, excluding process working set, native allocations, and representative connected-account data. The result is not a claim of a 61% reduction in total application memory. The harness retains the original scroll structure and does not open a visible window or contact Google.
 
 All 37 existing tests pass. The additional WPF test verifies that closed rows contain no text editors, opening and reopening creates the editors, title and notes bindings update drafts, calendar placement remains connected, the shared menu switches tasks, and closing it releases its target and data context. Release solution build and `git diff --check` also pass. Manual interaction with a connected Google account remains unverified.
+
+## Process memory measurement (2026-12-24)
+
+Process memory was dominated by runtime configuration rather than task data. An isolated copy of the app (mock HTTP API, 30 open and 800 completed tasks, completed section collapsed, 10-second refresh) was published as a single file and measured after 45 to 55 seconds. The old configuration measured close to a real instance that had run for several hours (about 150 MB commit).
+
+| Cumulative change | Private commit (MB) |
+| --- | ---: |
+| Previous configuration | 148 |
+| `EnableCompressionInSingleFile=false` | 82 |
+| `RenderMode.SoftwareOnly` | 54 |
+| `TieredPGO=false` | 52 |
+
+Three simultaneous runs of the previous and final configurations averaged:
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Private commit | 141.5 MB | 52.0 MB |
+| Private working set | 124.2 MB | 37.8 MB |
+| Working set | 249.7 MB | 117.7 MB |
+| CPU time over 42 seconds | 1.6 s | 0.7 s |
+
+- Trade-off: the EXE grows from about 65 MB to 132 MB. `SatelliteResourceLanguages=ja` drops unused framework translations and saves about 8 MB of that. Re-enabling compression restores the small file at a cost of about 66 MB of private memory.
+- Not adopted: non-concurrent GC and `GCConserveMemory` made no difference beyond noise, and a 4 MB Gen0 budget increased memory.
+- Limits: the mock API used plain HTTP, so TLS overhead is excluded. CPU use during scrolling and animation was not measured.

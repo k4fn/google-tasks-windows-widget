@@ -34,6 +34,8 @@ dotnet publish .\src\GoogleTasksDesktopWidget\GoogleTasksDesktopWidget.csproj `
 
 EXE に OAuth Client ID は埋め込みません。配布時は publish 出力の `GoogleTasksDesktopWidget.exe` のみを渡します。.NET Runtime の追加インストール、管理者権限、インストーラーは不要です。初回起動時に EXE の隣へ `Data` フォルダを作ります。書き込み可能なフォルダに EXE を置いてください。
 
+常駐時のメモリ使用量を抑えるため、単一 EXE の圧縮は無効にしています。EXE は約 130 MB です。`EnableCompressionInSingleFile` を有効にすると約半分になりますが、起動中のメモリが 60 MB 以上増えます。
+
 ## ポータブルデータと旧版からの移行
 
 設定、暗号化した認証情報、暗号化したキャッシュ、ログはすべて EXE と同じフォルダの `Data` に保存します。別の場所へ移すときは、EXE と `Data` を一緒に移してください。新しい PC または Windows ユーザーでは DPAPI で保護された認証情報を通常は復号できないため、Google に再認証してください。Client ID は設定ファイルに残ります。Desktop OAuth クライアントが Client Secret を要求する場合は、移動先で OAuth JSON を再度読み込むか Secret を再入力してください。

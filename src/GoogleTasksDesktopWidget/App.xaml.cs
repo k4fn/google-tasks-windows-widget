@@ -1,5 +1,7 @@
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Net.NetworkInformation;
 using Microsoft.Win32;
 using GoogleTasksDesktopWidget.Infrastructure;
@@ -17,6 +19,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Must be set before the first window. The widget is small and mostly static,
+        // so software rendering avoids the memory cost of a Direct3D device.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         _instanceMutex = new Mutex(initiallyOwned: true, "Local\\GoogleTasksDesktopWidget", out var createdNew);
         _ownsInstanceMutex = createdNew;
